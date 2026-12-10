@@ -12,7 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amritk/dev-go/internal/requestconfig"
+	"amritkscalartest/internal/redact"
+	"amritkscalartest/internal/requestconfig"
 	"github.com/tidwall/sjson"
 )
 
@@ -31,7 +32,8 @@ func WithBaseURL(base string) RequestOption {
 
 	return requestconfig.RequestOptionFunc(func(r *requestconfig.RequestConfig) error {
 		if err != nil {
-			return fmt.Errorf("requestoption: WithBaseURL failed to parse url %s", err)
+			// The parse error quotes the URL, userinfo and query credentials included.
+			return fmt.Errorf("requestoption: WithBaseURL failed to parse url %s", redact.URLError(err))
 		}
 
 		r.BaseURL = u
@@ -46,6 +48,15 @@ type HTTPClient interface {
 
 // WithHTTPClient returns a RequestOption that changes the underlying http client used to make this
 // request, which by default is [http.DefaultClient].
+//
+// An [*http.Client] is sent through a copy that follows redirects by the SDK's policy: at most 10,
+// never from https to http, and with every credential header (and query credential) dropped once a
+// redirect leaves the base URL's origin. A CheckRedirect the client sets runs after that policy,
+// on the already-stripped request, so it can stop a redirect and is not handed the dropped
+// credentials.
+// Any other HTTPClient follows redirects however it was built to, and the SDK cannot
+// stop it: such an implementation must not follow redirects itself, or must drop the credential
+// headers on a redirect to another origin, or the API's credentials go wherever a redirect points.
 func WithHTTPClient(client HTTPClient) RequestOption {
 	return requestconfig.RequestOptionFunc(func(r *requestconfig.RequestConfig) error {
 		if client == nil {
@@ -276,7 +287,7 @@ func WithEnvironmentProduction() RequestOption {
 
 // WithEnvironmentRespondsWithYourRequestData sets the default base URL to the "respondswithyourrequestdata" environment.
 func WithEnvironmentRespondsWithYourRequestData() RequestOption {
-	return requestconfig.WithDefaultBaseURL("https://void.scalar.com/{path}/")
+	return requestconfig.WithDefaultBaseURLTemplate("https://void.scalar.com/{path}/")
 }
 
 // WithBearerAuth returns a RequestOption that sets the client setting "bearerAuth".
@@ -291,7 +302,7 @@ func WithBearerAuth(value string) RequestOption {
 func WithBasicAuthUsername(value string) RequestOption {
 	return requestconfig.RequestOptionFunc(func(r *requestconfig.RequestConfig) error {
 		r.BasicAuthUsername = value
-		encoded := encodeBasicAuth(value, "")
+		encoded := encodeBasicAuth(r.BasicAuthUsername, r.BasicAuthPassword)
 		r.Request.Header.Set("Authorization", "Basic "+encoded)
 		return nil
 	})
@@ -301,7 +312,7 @@ func WithBasicAuthUsername(value string) RequestOption {
 func WithBasicAuthPassword(value string) RequestOption {
 	return requestconfig.RequestOptionFunc(func(r *requestconfig.RequestConfig) error {
 		r.BasicAuthPassword = value
-		encoded := encodeBasicAuth("", value)
+		encoded := encodeBasicAuth(r.BasicAuthUsername, r.BasicAuthPassword)
 		r.Request.Header.Set("Authorization", "Basic "+encoded)
 		return nil
 	})

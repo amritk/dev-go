@@ -3,11 +3,13 @@
 package apierror
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httputil"
 
-	"github.com/amritk/dev-go/internal/apijson"
+	"amritkscalartest/internal/apijson"
+	"amritkscalartest/internal/redact"
 )
 
 // Error represents an error that originates from the API, i.e. when a request is
@@ -35,19 +37,64 @@ func (r errorJSON) RawJSON() string {
 }
 
 func (r *Error) Error() string {
-	// Attempt to re-populate the response body
-	return fmt.Sprintf("%s \"%s\": %d %s %s", r.Request.Method, r.Request.URL, r.Response.StatusCode, http.StatusText(r.Response.StatusCode), r.JSON.RawJSON())
+	// The URL can carry a query credential or userinfo, and the body is whatever the server sent:
+	// both are masked, and the body is cut and its control characters escaped, so printing the
+	// error cannot leak a credential or forge log lines. JSON.RawJSON() keeps the body as received.
+	return fmt.Sprintf("%s \"%s\": %d %s %s", r.Request.Method, redact.URL(r.Request.URL), r.Response.StatusCode, http.StatusText(r.Response.StatusCode), redact.MessageBody(r.JSON.RawJSON()))
 }
 
-func (r *Error) DumpRequest(body bool) []byte {
-	if r.Request.GetBody != nil {
-		r.Request.Body, _ = r.Request.GetBody()
+// GoString is the error's %#v form. Without it the default struct dump prints the private raw
+// body verbatim, and an error body often echoes the request URL, credentials included. It prints the
+// status, the method and the masked URL, and the body masked by the printed-URL rule and cut where
+// Error() cuts it (redact.MaskedPrefix), quoted. A value receiver, so a dereferenced Error is covered
+// too; a nil *Error prints as <nil>. RawJSON() and the fields keep the response as received: only
+// the printed form is masked.
+func (r Error) GoString() string {
+	request := ""
+	if r.Request != nil {
+		request = r.Request.Method + " " + redact.URL(r.Request.URL)
 	}
-	out, _ := httputil.DumpRequestOut(r.Request, body)
-	return out
+	return fmt.Sprintf("&apierror.Error{StatusCode:%d, Request:%q, Body:%q}", r.StatusCode, request, redact.MaskedPrefix(r.JSON.raw))
 }
 
+// String is the printed form of an Error value, which is not itself an error (Error() has a pointer
+// receiver): without it %v, %+v and %s of a dereferenced Error fall back to the default struct dump
+// and print the raw body. A *Error is unaffected, since fmt checks error before Stringer. An Error
+// built without its request or response, which Error() reads, prints its %#v form instead.
+func (r Error) String() string {
+	if r.Request == nil || r.Response == nil {
+		return r.GoString()
+	}
+	return (&r).Error()
+}
+
+// DumpRequest returns the request that failed as it went out, with its credential headers
+// replaced and the credential values in its URL and body masked. The request itself is left as it
+// was sent.
+func (r *Error) DumpRequest(body bool) []byte {
+	// A fresh context: the request's own is usually cancelled by the time the error is read, and
+	// the dump runs through a transport of its own that would refuse a cancelled request.
+	request := r.Request.Clone(context.Background())
+	request.Header = redact.Headers(r.Request.Header)
+	// The dump goes through a transport, which would turn URL userinfo into an Authorization header.
+	request.URL.User = nil
+	if r.Request.GetBody != nil {
+		request.Body, _ = r.Request.GetBody()
+	}
+	out, _ := httputil.DumpRequestOut(request, body)
+	return redact.Text(out)
+}
+
+// DumpResponse returns the error response, with its credential headers (a `Set-Cookie`, say)
+// replaced and any credential value it echoes masked.
 func (r *Error) DumpResponse(body bool) []byte {
-	out, _ := httputil.DumpResponse(r.Response, body)
-	return out
+	response := *r.Response
+	response.Header = redact.Headers(r.Response.Header)
+	out, _ := httputil.DumpResponse(&response, body)
+	if body {
+		// DumpResponse drained the body into the dump; hand the copy's replacement back so the
+		// error's response can be dumped again.
+		r.Response.Body = response.Body
+	}
+	return redact.Text(out)
 }

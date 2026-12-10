@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/amritk/dev-go/internal/param"
+	"amritkscalartest/internal/param"
 )
 
 var encoders sync.Map // map[reflect.Type]encoderFunc

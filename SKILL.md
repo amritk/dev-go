@@ -1,16 +1,16 @@
 ---
 name: scalar-galaxy-go-sdk
-description: "Go SDK for Scalar Galaxy API. Use when writing Go code that calls Scalar Galaxy API with the github.com/amritk/dev-go package: installing it, constructing and authenticating the client, and calling API operations."
+description: "Go SDK for Scalar Galaxy API. Use when writing Go code that calls Scalar Galaxy API with the amritkscalartest package: installing it, constructing and authenticating the client, and calling API operations."
 ---
 
 # Scalar Galaxy Go SDK
 
-Generated Go client for Scalar Galaxy API, published as `github.com/amritk/dev-go`. Use the generated client instead of hand-writing HTTP requests.
+Generated Go client for Scalar Galaxy API, published as `amritkscalartest`. Use the generated client instead of hand-writing HTTP requests.
 
 ## Install
 
 ```sh
-go get github.com/amritk/dev-go
+go get amritkscalartest
 ```
 
 ## Client setup and authentication
@@ -20,7 +20,7 @@ import (
 	"context"
 	"fmt"
 
-	sdk "github.com/amritk/dev-go"
+	sdk "amritkscalartest"
 )
 
 client := sdk.NewClient()
@@ -47,8 +47,8 @@ import (
 	"fmt"
 	"os"
 
-	sdk "github.com/amritk/dev-go"
-	"github.com/amritk/dev-go/option"
+	sdk "amritkscalartest"
+	"amritkscalartest/option"
 )
 
 func main() {
@@ -87,7 +87,7 @@ if err != nil {
 	panic(err)
 }
 
-// imports: "context", "errors", "fmt", sdk "github.com/amritk/dev-go"
+// imports: "context", "errors", "fmt", sdk "amritkscalartest"
 ```
 
 ## Requirements
@@ -96,5 +96,5 @@ if err != nil {
 
 ## Reference files
 
-- [README.md](./README.md) — full feature tour: client options, request options, retries and timeouts, logging.
+- [README.md](./README.md) — full feature tour: client options, request options, retries and timeouts, webhooks, file uploads, raw responses, undocumented requests, logging.
 - [api.md](./api.md) — complete catalogue of every operation with request and response types.

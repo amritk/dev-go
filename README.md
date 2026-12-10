@@ -12,10 +12,14 @@ The full API of this library can be found in [api.md](./api.md).
 - [Usage](#usage)
 - [API Reference](./api.md)
 - [Authentication](#authentication)
+- [File uploads](#file-uploads)
 - [Errors](#errors)
 - [Client Options](#client-options)
 - [Request Options](#request-options)
 - [Retries and Timeouts](#retries-and-timeouts)
+- [Webhooks](#webhooks)
+- [Raw responses](#raw-responses)
+- [Undocumented requests](#undocumented-requests)
 - [Helpers](#helpers)
 - [Logging](#logging)
 - [Requirements](#requirements)
@@ -25,7 +29,7 @@ The full API of this library can be found in [api.md](./api.md).
 ## Installation
 
 ```sh
-go get github.com/amritk/dev-go
+go get amritkscalartest
 ```
 
 <br />
@@ -40,8 +44,8 @@ import (
 	"fmt"
 	"os"
 
-	sdk "github.com/amritk/dev-go"
-	"github.com/amritk/dev-go/option"
+	sdk "amritkscalartest"
+	"amritkscalartest/option"
 )
 
 func main() {
@@ -94,6 +98,12 @@ Declared schemes:
 
 <br />
 
+## File uploads
+
+A file field is `param.Field[io.Reader]`. The part's file name comes from the reader's `Filename() string` method, or else its `Name() string` method, as an `*os.File` from `os.Open` has (only the base name is sent), and is `anonymous_file` otherwise. Its content type comes from a `ContentType() string` method, and is `application/octet-stream` otherwise. `sdk.FileParam(reader, filename, contentType)` wraps any reader with both, already as a field.
+
+<br />
+
 ## Errors
 
 Non-success responses return generated API errors. Error objects expose status, headers, response body, and request metadata where the target runtime supports it.
@@ -111,7 +121,7 @@ if err != nil {
 	panic(err)
 }
 
-// imports: "context", "errors", "fmt", sdk "github.com/amritk/dev-go"
+// imports: "context", "errors", "fmt", sdk "amritkscalartest"
 ```
 
 Documented error statuses: `400`, `401`, `403`, `404`, `409`, `422`.
@@ -129,7 +139,7 @@ client := sdk.NewClient(
 	option.WithRequestTimeout(60*time.Second),
 )
 
-// imports: sdk "github.com/amritk/dev-go", "github.com/amritk/dev-go/option", "time"
+// imports: sdk "amritkscalartest", "amritkscalartest/option", "time"
 ```
 
 | Option | Type | Default | Description |
@@ -144,7 +154,7 @@ client := sdk.NewClient(
 | `option.WithOpenIDConnect` | `func(string) option.RequestOption` | `os.Getenv("OPEN_ID_CONNECT")` | OpenID Connect Authentication |
 | `option.WithEnvironmentProduction` | `func() option.RequestOption` | - | Select the production API environment. |
 | `option.WithEnvironmentRespondsWithYourRequestData` | `func() option.RequestOption` | - | Select the responds_with_your_request_data API environment. |
-| `option.WithBaseURL` | `func(string) option.RequestOption` | `os.Getenv("SCALAR_BW0_GP_BASE_URL")` | Override the default API base URL. |
+| `option.WithBaseURL` | `func(string) option.RequestOption` | `os.Getenv("SCALAR_BW0GP_BASE_URL")` | Override the default API base URL. |
 | `option.WithRequestTimeout` | `func(time.Duration) option.RequestOption` | - | Maximum time to wait for each request attempt. |
 | `option.WithMaxRetries` | `func(int) option.RequestOption` | `2` | Number of retries for temporary failures. |
 | `option.WithHTTPClient` | `func(option.HTTPClient) option.RequestOption` | - | Custom HTTP client or transport implementation. |
@@ -169,9 +179,72 @@ Generated clients support request timeouts and retry temporary failures such as 
 
 <br />
 
+## Webhooks
+
+The webhook helper verifies the signature of each delivery your server receives, then decodes its body into a typed event. Pass it the request body exactly as it arrived, before any JSON parsing, together with the request headers: the signature covers the raw body, so one that was parsed and re-serialized fails verification. A delivery whose signature does not verify is rejected before it is decoded.
+
+```go
+// `payload` is the raw request body; `r` is the *http.Request it arrived on.
+event, err := client.Webhooks.Unwrap(payload, r.Header)
+if err != nil {
+	// The signature did not verify, or the payload did not decode.
+}
+```
+
+The signing secret comes from the client's `option.WithWebhookSecret` option, which defaults to the `SCALAR_BW0GP_WEBHOOK_SECRET` environment variable. Pass `option.WithWebhookSecret(secret)` to use a different secret for one call.
+
+The same resource also has:
+
+- `client.Webhooks.VerifySignature(payload, r.Header, secret, time.Now())` checks a delivery's signature, and fails when it does not verify.
+- `client.Webhooks.ParseUnsafe(payload)` decodes a body into a typed event without checking its signature. Use it only for a body verified elsewhere, or in tests.
+
+<br />
+
+## Raw responses
+
+Pass `option.WithResponseInto` to capture the `*http.Response` a call received, alongside the value it returns:
+
+```go
+var httpResponse *http.Response
+planet, err := client.Planets.List(context.Background(), sdk.PlanetListParams{
+	Limit:  sdk.F[int64](10),
+	Offset: sdk.F[int64](0),
+}, option.WithResponseInto(&httpResponse))
+if err != nil {
+	panic(err)
+}
+
+fmt.Println(planet)
+fmt.Println(httpResponse.StatusCode, httpResponse.Header)
+
+// imports: "amritkscalartest/option", "context", "fmt", "net/http", sdk "amritkscalartest"
+```
+
+The response body has already been read into the returned value. To decode it into a type of your own instead, pass `option.WithResponseBodyInto(&dst)`.
+
+<br />
+
+## Undocumented requests
+
+For an endpoint the SDK has no method for, call the client’s `Get`, `Post`, `Put`, `Patch` or `Delete`, or `Execute` with any method, with a path relative to the base URL. A params value that is not one of the SDK’s params types is sent as a JSON body, and the response is decoded into the value you point at:
+
+```go
+var result map[string]any
+err := client.Post(context.TODO(), "/undocumented/endpoint", map[string]any{"name": "value"}, &result)
+if err != nil {
+	panic(err)
+}
+fmt.Println(result)
+
+// imports: "context", "fmt"
+```
+
+These calls go through the client’s authentication, retries and timeouts like any generated method. To send what the document does not describe on a generated call, pass request options to it: `option.WithJSONSet(key, value)` sets a property of the JSON body, `option.WithQuery(key, value)` a query parameter, and `option.WithHeader(key, value)` a header.
+
+<br />
+
 ## Helpers
 
-- Pass `option.WithResponseInto(&raw)` to capture the underlying `*http.Response` for a request.
 - Use the generated `F`, `Null`, `Raw`, `Int`, `String`, `Float`, `Bool`, and `FileParam` helpers when setting optional params.
 
 <br />
