@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1-beta](https://github.com/amritk/dev-go/compare/v0.3.0...v0.3.1-beta) (2026-12-10)
+
+
+### Bug Fixes
+
+* release on the beta channel ([086e575](https://github.com/amritk/dev-go/commit/086e575ece30d58f0bd65930fc1b853a8d06ab9c))
+
 ## [0.3.0](https://github.com/amritk/dev-go/compare/v0.2.0...v0.3.0) (2026-10-19)
 
 
