@@ -3,7 +3,7 @@
 package amritkscalartest
 
 import (
-	"github.com/amritk/dev-go/internal/apierror"
+	"amritkscalartest/internal/apierror"
 )
 
 type Error = apierror.Error

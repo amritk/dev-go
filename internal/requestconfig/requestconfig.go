@@ -21,13 +21,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/amritk/dev-go/internal"
-	"github.com/amritk/dev-go/internal/apierror"
-	"github.com/amritk/dev-go/internal/apiform"
-	"github.com/amritk/dev-go/internal/apijson"
-	"github.com/amritk/dev-go/internal/apiquery"
-	"github.com/amritk/dev-go/internal/param"
-	"github.com/amritk/dev-go/internal/redact"
+	"amritkscalartest/internal"
+	"amritkscalartest/internal/apierror"
+	"amritkscalartest/internal/apiform"
+	"amritkscalartest/internal/apijson"
+	"amritkscalartest/internal/apiquery"
+	"amritkscalartest/internal/param"
+	"amritkscalartest/internal/redact"
 )
 
 // getDefaultHeaders are the headers NewRequestConfig writes with the SDK's own values before any

@@ -13,12 +13,12 @@ import (
 	"slices"
 	"time"
 
-	"github.com/amritk/dev-go/internal/apiform"
-	"github.com/amritk/dev-go/internal/apijson"
-	"github.com/amritk/dev-go/internal/apiquery"
-	"github.com/amritk/dev-go/internal/param"
-	"github.com/amritk/dev-go/internal/requestconfig"
-	"github.com/amritk/dev-go/option"
+	"amritkscalartest/internal/apiform"
+	"amritkscalartest/internal/apijson"
+	"amritkscalartest/internal/apiquery"
+	"amritkscalartest/internal/param"
+	"amritkscalartest/internal/requestconfig"
+	"amritkscalartest/option"
 )
 
 // PlanetService contains methods and other services that help with interacting

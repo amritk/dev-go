@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/amritk/dev-go/internal/apijson"
-	"github.com/amritk/dev-go/internal/param"
-	"github.com/amritk/dev-go/internal/requestconfig"
-	"github.com/amritk/dev-go/option"
+	"amritkscalartest/internal/apijson"
+	"amritkscalartest/internal/param"
+	"amritkscalartest/internal/requestconfig"
+	"amritkscalartest/option"
 )
 
 // AuthenticationService contains methods and other services that help with interacting

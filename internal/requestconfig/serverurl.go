@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/amritk/dev-go/internal/redact"
+	"amritkscalartest/internal/redact"
 )
 
 // serverVariable is one `{name}` placeholder of a templated environment URL: the client

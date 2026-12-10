@@ -8,10 +8,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/amritk/dev-go/internal/apijson"
-	"github.com/amritk/dev-go/internal/requestconfig"
-	"github.com/amritk/dev-go/internal/webhooks"
-	"github.com/amritk/dev-go/option"
+	"amritkscalartest/internal/apijson"
+	"amritkscalartest/internal/requestconfig"
+	"amritkscalartest/internal/webhooks"
+	"amritkscalartest/option"
 )
 
 // WebhookService contains methods that help with parsing and verifying inbound

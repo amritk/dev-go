@@ -29,7 +29,7 @@ The full API of this library can be found in [api.md](./api.md).
 ## Installation
 
 ```sh
-go get github.com/amritk/dev-go
+go get amritkscalartest
 ```
 
 <br />
@@ -44,8 +44,8 @@ import (
 	"fmt"
 	"os"
 
-	sdk "github.com/amritk/dev-go"
-	"github.com/amritk/dev-go/option"
+	sdk "amritkscalartest"
+	"amritkscalartest/option"
 )
 
 func main() {
@@ -121,7 +121,7 @@ if err != nil {
 	panic(err)
 }
 
-// imports: "context", "errors", "fmt", sdk "github.com/amritk/dev-go"
+// imports: "context", "errors", "fmt", sdk "amritkscalartest"
 ```
 
 Documented error statuses: `400`, `401`, `403`, `404`, `409`, `422`.
@@ -139,7 +139,7 @@ client := sdk.NewClient(
 	option.WithRequestTimeout(60*time.Second),
 )
 
-// imports: sdk "github.com/amritk/dev-go", "github.com/amritk/dev-go/option", "time"
+// imports: sdk "amritkscalartest", "amritkscalartest/option", "time"
 ```
 
 | Option | Type | Default | Description |
@@ -217,7 +217,7 @@ if err != nil {
 fmt.Println(planet)
 fmt.Println(httpResponse.StatusCode, httpResponse.Header)
 
-// imports: "context", "fmt", "github.com/amritk/dev-go/option", "net/http", sdk "github.com/amritk/dev-go"
+// imports: "amritkscalartest/option", "context", "fmt", "net/http", sdk "amritkscalartest"
 ```
 
 The response body has already been read into the returned value. To decode it into a type of your own instead, pass `option.WithResponseBodyInto(&dst)`.

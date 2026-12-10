@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	sdk "github.com/amritk/dev-go"
+	sdk "amritkscalartest"
 )
 
 // Smoke tests for one resource; see scalar_smoke_support_test.go for how to run them.
