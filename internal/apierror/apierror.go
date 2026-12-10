@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"net/http/httputil"
 
-	"amritkscalartest/internal/apijson"
-	"amritkscalartest/internal/redact"
+	"github.com/amritk/dev-go/internal/apijson"
+	"github.com/amritk/dev-go/internal/redact"
 )
 
 // Error represents an error that originates from the API, i.e. when a request is

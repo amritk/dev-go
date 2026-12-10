@@ -27,8 +27,8 @@ import (
 	"testing"
 	"time"
 
-	sdk "amritkscalartest"
-	"amritkscalartest/option"
+	sdk "github.com/amritk/dev-go"
+	"github.com/amritk/dev-go/option"
 )
 
 // scalarSmokeCaseListDigest fingerprints the case list the generator's smoke runner checks this

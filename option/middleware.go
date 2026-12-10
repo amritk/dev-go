@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 
-	"amritkscalartest/internal/redact"
+	"github.com/amritk/dev-go/internal/redact"
 )
 
 // WithDebugLog logs the HTTP request and response content.

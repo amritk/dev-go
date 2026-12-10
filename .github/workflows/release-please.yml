@@ -1,0 +1,66 @@
+name: Release Please
+
+# scalar: release cut by platform
+#
+# When a human merges the platform-managed release PR into main, the Scalar platform
+# cuts the tag and GitHub Release with the Scalar app (the line above is what tells it this
+# workflow expects that) and merges the release back into scalar-next. This workflow only
+# publishes that release. If a ruleset restricts creating `v*` tags, add the Scalar app to its
+# bypass list.
+
+on:
+  # A release created by an app starts workflows from the files in the tagged commit, so this
+  # runs only for releases of commits that carry this file.
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      # Consumed by the publish job's checkout, and empty for a release this workflow does not
+      # publish, which skips that job.
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Publishes only a release the platform cut for this release line: another generator that
+      # still releases from this repository, or a release made by hand, publishes nothing here.
+      # The platform marks the releases it cuts, the tag must be the version the release commit
+      # itself records, and that commit must be on main.
+      - name: Check the release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BRANCH: main
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          # The tag and the committed version are printed in workflow commands, so only a value
+          # made of tag or version characters is shown as-is. Anyone can name a tag.
+          shown_tag=$RELEASE_TAG
+          [[ "$shown_tag" =~ ^[0-9A-Za-z._+/-]+$ ]] || shown_tag="the release tag"
+          case "$RELEASE_BODY" in
+            *'<!-- scalar-release -->'*) ;;
+            *)
+              echo "::notice::$shown_tag was not cut by the Scalar platform; nothing to publish."
+              exit 0
+              ;;
+          esac
+          version=$(jq -r '."."' .release-please-manifest.json)
+          if [ "$RELEASE_TAG" != "v$version" ]; then
+            shown_version="v$version"
+            [[ "$version" =~ ^[0-9A-Za-z.+-]+$ ]] || shown_version="an unreadable version"
+            echo "::notice::$shown_tag does not match the version this commit records ($shown_version); nothing to publish."
+            exit 0
+          fi
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$RELEASE_BRANCH...$GITHUB_SHA" --jq .status)
+          if [ "$status" != "identical" ] && [ "$status" != "behind" ]; then
+            echo "::notice::$shown_tag is not a commit on $RELEASE_BRANCH; nothing to publish."
+            exit 0
+          fi
+          echo "tag_name=$RELEASE_TAG" >> "$GITHUB_OUTPUT"

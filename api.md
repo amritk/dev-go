@@ -25,7 +25,7 @@ import (
 	"context"
 	"fmt"
 
-	sdk "amritkscalartest"
+	sdk "github.com/amritk/dev-go"
 )
 
 client := sdk.NewClient()
