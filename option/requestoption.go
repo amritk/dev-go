@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"amritkscalartest/internal/redact"
-	"amritkscalartest/internal/requestconfig"
+	"github.com/amritk/dev-go/internal/redact"
+	"github.com/amritk/dev-go/internal/requestconfig"
 	"github.com/tidwall/sjson"
 )
 

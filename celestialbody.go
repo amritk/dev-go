@@ -11,10 +11,10 @@ import (
 
 	"github.com/tidwall/gjson"
 
-	"amritkscalartest/internal/apijson"
-	"amritkscalartest/internal/param"
-	"amritkscalartest/internal/requestconfig"
-	"amritkscalartest/option"
+	"github.com/amritk/dev-go/internal/apijson"
+	"github.com/amritk/dev-go/internal/param"
+	"github.com/amritk/dev-go/internal/requestconfig"
+	"github.com/amritk/dev-go/option"
 )
 
 // CelestialBodyService contains methods and other services that help with interacting

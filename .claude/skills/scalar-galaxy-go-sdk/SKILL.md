@@ -1,16 +1,16 @@
 ---
 name: scalar-galaxy-go-sdk
-description: "Go SDK for Scalar Galaxy API. Use when writing Go code that calls Scalar Galaxy API with the amritkscalartest package: installing it, constructing and authenticating the client, and calling API operations."
+description: "Go SDK for Scalar Galaxy API. Use when writing Go code that calls Scalar Galaxy API with the github.com/amritk/dev-go package: installing it, constructing and authenticating the client, and calling API operations."
 ---
 
 # Scalar Galaxy Go SDK
 
-Generated Go client for Scalar Galaxy API, published as `amritkscalartest`. Use the generated client instead of hand-writing HTTP requests.
+Generated Go client for Scalar Galaxy API, published as `github.com/amritk/dev-go`. Use the generated client instead of hand-writing HTTP requests.
 
 ## Install
 
 ```sh
-go get amritkscalartest
+go get github.com/amritk/dev-go
 ```
 
 ## Client setup and authentication
@@ -20,7 +20,7 @@ import (
 	"context"
 	"fmt"
 
-	sdk "amritkscalartest"
+	sdk "github.com/amritk/dev-go"
 )
 
 client := sdk.NewClient()
@@ -47,8 +47,8 @@ import (
 	"fmt"
 	"os"
 
-	sdk "amritkscalartest"
-	"amritkscalartest/option"
+	sdk "github.com/amritk/dev-go"
+	"github.com/amritk/dev-go/option"
 )
 
 func main() {
@@ -87,7 +87,7 @@ if err != nil {
 	panic(err)
 }
 
-// imports: "context", "errors", "fmt", sdk "amritkscalartest"
+// imports: "context", "errors", "fmt", sdk "github.com/amritk/dev-go"
 ```
 
 ## Requirements

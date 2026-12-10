@@ -1,4 +1,4 @@
-module amritkscalartest
+module github.com/amritk/dev-go
 
 go 1.22
 
